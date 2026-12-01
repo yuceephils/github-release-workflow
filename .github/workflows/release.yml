@@ -28,3 +28,51 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  release:
+    name: Create Github Release
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: 
+      contents: write
+
+    steps: 
+      - name: Checkout
+        uses: actions/checkout@v4
+
+    
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Build project
+        run: npm run build
+
+      - name: Create zip artifact
+        run: |
+          cd dist
+          zip -r ../release-artifact.zip .
+          cd ..
+
+      - name: Generate a simple changelog
+        run: |
+          echo "## Changes in ${{ github.ref_name }}" > CHANGELOG.md
+          echo "" >> CHANGELOG.md
+          echo "- Automated release created by Github actions" >> CHANGELOG.md
+          echo "- Tests passed on Node 18, 20 and 22" >> CHANGELOG.md
+          echo "- Build artifact attached" >> CHANGELOG.md
+
+      - name: Create Github Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-artifact.zip
+          body_path: CHANGELOG.md
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
