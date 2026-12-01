@@ -4,7 +4,7 @@
     "description": "Demo project with a reusable Github actions workflow",
     "main": "src/index.js",
     "scripts": {
-        "test": "node --tests/**/*.test.js",
+        "test": "node --test tests/",
         "build": "mkdir -p dist && cp -r src dist/ && cp package.json dist/",
         "start": "node src/index.js"
     },
